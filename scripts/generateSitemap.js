@@ -8,7 +8,7 @@ try {
 
   const WEBSITE_URL = "https://micahjones.dev";
 
-  const routes = ["/", "/blog"];
+  const routes = ["/", "/blog", "/blog/my-view-on-ai"];
 
   // Get current date in YYYY-MM-DD format
   const currentDate = new Date().toISOString().split("T")[0];
