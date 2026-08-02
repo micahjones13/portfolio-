@@ -26,10 +26,9 @@ const PROJECTS: Project[] = [
   },
   {
     title: "Portfolio Website",
-    description: "A modern portfolio website built with React and Tailwind CSS, featuring a responsive design and animated components.",
+    description: "A modern portfolio website built with React and Tailwind CSS, featuring a responsive design and animated components. You're looking at it right now!",
     technologies: ["React", "TypeScript", "Tailwind CSS", "Vite"],
     githubUrl: "https://github.com/micahjones13/portfolio-",
-    liveUrl: "https://micahjones.dev"
   },
 ];
 
