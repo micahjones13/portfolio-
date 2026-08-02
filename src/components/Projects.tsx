@@ -36,7 +36,12 @@ const PROJECTS: Project[] = [
 const Projects = () => {
   return (
     <section className="w-full max-w-6xl mx-auto px-4 space-y-8">
-      <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Projects</h2>
+      <div className="space-y-3">
+        <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Projects</h2>
+        <p className="text-gray-600 dark:text-gray-300">
+          These are a few projects I can share publicly. Much of my other work can't be shown here due to clearance and/or proprietary constraints — happy to discuss what I'm able to in conversation.
+        </p>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {PROJECTS.map((project) => (
           <div 
