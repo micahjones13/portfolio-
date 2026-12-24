@@ -2,18 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0b0f0c" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="description" content="Micah Jones - Full Stack Developer specializing in React, TypeScript, and modern web development. View my portfolio, blog, and latest projects." />
-    <meta name="keywords" content="Micah Jones, Web Developer, Full Stack Developer, React Developer, TypeScript, JavaScript, Portfolio" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Micah Jones - Full-Stack Developer specializing in React, TypeScript, and modern web development. View my portfolio, blog, and latest projects." />
+    <meta name="keywords" content="Micah Jones, Web Developer, Full-Stack Developer, React Developer, TypeScript, JavaScript, Portfolio" />
     <meta name="author" content="Micah Jones" />
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://micahjones.dev/" />
-    <meta property="og:title" content="Micah Jones - Full Stack Developer" />
-    <meta property="og:description" content="Full Stack Developer specializing in React, TypeScript, and modern web development. View my portfolio, blog, and latest projects." />
+    <meta property="og:title" content="Micah Jones - Full-Stack Developer" />
+    <meta property="og:description" content="Full-Stack Developer specializing in React, TypeScript, and modern web development. View my portfolio, blog, and latest projects." />
     <meta property="og:image" content="https://micahjones.dev/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -21,19 +22,17 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://micahjones.dev/" />
-    <meta name="twitter:title" content="Micah Jones - Full Stack Developer" />
-    <meta name="twitter:description" content="Full Stack Developer specializing in React, TypeScript, and modern web development. View my portfolio, blog, and latest projects." />
+    <meta name="twitter:title" content="Micah Jones - Full-Stack Developer" />
+    <meta name="twitter:description" content="Full-Stack Developer specializing in React, TypeScript, and modern web development. View my portfolio, blog, and latest projects." />
     <meta name="twitter:image" content="https://micahjones.dev/og-image.png" />
     
-    <title>Micah Jones - Full Stack Developer</title>
+    <title>Micah Jones - Full-Stack Developer</title>
     <script>
-      // Immediately check localStorage and system preference
+      // Set the theme before first paint. Same rule as ThemeContext: saved choice, then system preference.
       (function() {
-        const theme = localStorage.getItem('theme');
-        // If no theme is set in localStorage, default to dark
-        if (!theme || theme === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
+        const saved = localStorage.getItem('theme');
+        const isDark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
       })();
     </script>
   </head>

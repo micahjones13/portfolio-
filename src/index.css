@@ -1,178 +1,117 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-.skills-scroll {
-  display: flex;
-  justify-content: center;
-  align-items: start;
-  height: 180px;
-}
-.skills-scroll-container {
-  position: relative;
-  --scroll-width: 0px;
-}
-
-.skills-scroll-container::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  mask: linear-gradient(90deg, transparent, white 10%, white 90%, transparent);
-  -webkit-mask: linear-gradient(90deg, transparent, white 10%, white 90%, transparent);
-  pointer-events: none;
-}
-
-.skills-scroll-content {
-  display: flex;
-  animation: scroll 40s linear infinite;
-  width: max-content;
-  position: relative;
-}
-
-.skills-scroll-content > div {
-  position: relative;
-  z-index: 10;
-}
-
-.skills-scroll-content > div:hover {
-  z-index: 50;
-}
-
-@keyframes scroll {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(calc(var(--scroll-width) * -1));
-  }
-}
-
-.skills-scroll-content:hover {
-  animation-play-state: paused;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;  
-  scrollbar-width: none;    
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;  
-}
-
-/* Reset box-sizing */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-/* Fix viewport issues */
-html {
-  overflow-x: hidden;
-  width: 100%;
-  -webkit-text-size-adjust: 100%;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  min-height: 100vh;
-  width: 100%;
-  overflow-x: hidden;
-  position: relative;
-  background-color: #f8fafc;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-:root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  color-scheme: light dark;
-  /* Light theme defaults */
-  color: #1e293b;
-  background-color: #f8fafc;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-}
-
-a {
-  font-weight: 500;
-  color: #2563eb;
-  text-decoration: inherit;
-}
-
-a:hover {
-  color: #1d4ed8;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-  color: #0f172a;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #ffffff;
-  color: #1e293b;
-  cursor: pointer;
-  transition: all 0.25s;
-}
-
-button:hover {
-  border-color: #2563eb;
-  background-color: #f8fafc;
-}
-
-button:focus,
-button:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
-/* Dark mode overrides */
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    color: #e2e8f0;
-    background-color: #0f172a;
+    --ink: 11 15 12;
+    --bone: 233 239 230;
+    --signal: 168 250 30;
+    --violet: 79 45 240;
+
+    --page: 226 231 223;
+    --raised: 241 244 238;
+    --fg: 11 15 12;
+    --muted: 70 80 71;
+    --line: 176 186 175;
+
+    color-scheme: light;
+  }
+
+  .dark {
+    --page: 11 15 12;
+    --raised: 21 27 22;
+    --fg: 233 239 230;
+    --muted: 163 175 163;
+    --line: 52 63 54;
+
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
   }
 
   body {
-    background-color: #0f172a;
+    @apply bg-page text-fg font-sans antialiased;
+    overflow-x: clip;
   }
 
-  h1 {
-    color: #f8fafc;
+  ::selection {
+    @apply bg-ink text-signal;
   }
 
-  a {
-    color: #60a5fa;
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
   }
 
-  a:hover {
-    color: #93c5fd;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-7xl px-5 md:px-8;
   }
 
-  button {
-    background-color: #1e293b;
-    color: #e2e8f0;
-    border-color: transparent;
+  /* Extended, heavy cut of Archivo used for every heading. */
+  .display {
+    @apply font-extrabold;
+    font-stretch: 125%;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    text-wrap: balance;
   }
 
-  button:hover {
-    border-color: #60a5fa;
-    background-color: #334155;
+  .section-title {
+    @apply display text-4xl md:text-6xl;
   }
 
-  button:focus,
-  button:focus-visible {
-    outline-color: #60a5fa;
+  /* Machined corner. clip-path also clips outlines, so focus rings go inside. */
+  .notch {
+    --notch: 14px;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--notch)),
+      calc(100% - var(--notch)) 100%,
+      0 100%
+    );
+  }
+
+  .notch-lg {
+    --notch: 36px;
+  }
+
+  .notch:focus-visible {
+    outline-offset: -6px;
+  }
+
+  .btn {
+    @apply notch inline-flex min-h-12 items-center gap-2 px-5 pr-7 font-semibold transition-colors;
+  }
+
+  .text-link {
+    @apply inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-2 underline-offset-4;
+    text-decoration-color: rgb(var(--signal));
+  }
+
+  .text-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .prose-post > p {
+    @apply mb-5 text-lg leading-relaxed;
+  }
+
+  .prose-post a {
+    @apply font-semibold underline decoration-2 underline-offset-4;
   }
 }

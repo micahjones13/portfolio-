@@ -65,7 +65,7 @@ export const useMetaTags = ({
     return () => {
       // Reset title to default if needed
       if (title) {
-        document.title = 'Micah Jones - Full Stack Developer';
+        document.title = 'Micah Jones - Full-Stack Developer';
       }
     };
   }, [title, description, keywords, ogTitle, ogDescription, ogUrl, twitterTitle, twitterDescription]);

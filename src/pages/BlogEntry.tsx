@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { useMetaTags } from '../hooks/useMetaTags';
-import { getPostBySlug } from '../data/blogPosts';
+import { formatPostDate, getPostBySlug } from '../data/blogPosts';
 import { postContent } from '../content/blog';
 
 const BlogEntry = () => {
@@ -27,34 +27,24 @@ const BlogEntry = () => {
 
   if (!post || !Content) {
     return (
-      <div className="w-full max-w-3xl mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-4 text-gray-900 dark:text-gray-100">Post not found</h1>
-        <p className="text-gray-600 dark:text-gray-400 mb-6">
-          The article you are looking for does not exist.
-        </p>
-        <Link
-          to="/blog"
-          className="text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 font-medium"
-        >
-          ← Back to Blog
+      <div className="shell max-w-4xl py-14 md:py-20">
+        <h1 className="display text-4xl md:text-6xl">Post not found</h1>
+        <p className="mb-6 mt-5 text-lg text-muted">The article you are looking for does not exist.</p>
+        <Link to="/blog" className="text-link">
+          Back to Blog
         </Link>
       </div>
     );
   }
 
   return (
-    <article className="w-full max-w-3xl mx-auto px-4 py-8">
-      <Link
-        to="/blog"
-        className="inline-block mb-6 text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 font-medium"
-      >
-        ← Back to Blog
+    <article className="shell max-w-4xl py-10 md:py-16">
+      <Link to="/blog" className="text-link">
+        Back to Blog
       </Link>
-      <h1 className="text-3xl font-bold mb-2 text-gray-900 dark:text-gray-100">{post.title}</h1>
-      <p className="text-sm mb-8 text-gray-500 dark:text-gray-400">
-        {new Date(post.date).toLocaleDateString()}
-      </p>
-      <div className="space-y-4 text-gray-700 dark:text-gray-300 leading-relaxed">
+      <h1 className="display mt-6 text-5xl md:text-7xl">{post.title}</h1>
+      <p className="mb-10 mt-5 text-muted">{formatPostDate(post.date)}</p>
+      <div className="prose-post max-w-[68ch]">
         <Content />
       </div>
     </article>

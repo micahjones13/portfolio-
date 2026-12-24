@@ -27,3 +27,7 @@ export const BLOG_POSTS: BlogPostMeta[] = [
 export function getPostBySlug(slug: string): BlogPostMeta | undefined {
   return BLOG_POSTS.find((post) => post.slug === slug);
 }
+
+// Date-only strings parse as UTC, so format in UTC or US readers see the day before.
+export const formatPostDate = (date: string) =>
+  new Date(date).toLocaleDateString(undefined, { dateStyle: 'long', timeZone: 'UTC' });
