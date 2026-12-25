@@ -14,22 +14,22 @@ const Footer = () => (
             <MailIcon />
             {LINKS.email.replace('mailto:', '')}
           </a>
-          <ExternalLink href={LINKS.linkedin} className="text-link !decoration-ink">
+          <ExternalLink href={LINKS.linkedin} className="text-link link-invert">
             <LinkedInIcon />
             LinkedIn
           </ExternalLink>
-          <ExternalLink href={LINKS.resume} className="text-link !decoration-ink">
+          <ExternalLink href={LINKS.resume} className="text-link link-invert">
             <DownloadIcon />
             Resume
           </ExternalLink>
-          <ExternalLink href={LINKS.github} className="text-link !decoration-ink">
+          <ExternalLink href={LINKS.github} className="text-link link-invert">
             <GitHubIcon />
             GitHub
           </ExternalLink>
         </div>
         <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 text-sm">
           <p>© {new Date().getFullYear()} Micah Jones. All rights reserved.</p>
-          <ExternalLink href={LINKS.source} className="text-link !decoration-ink">
+          <ExternalLink href={LINKS.source} className="text-link link-invert">
             Source code for this site
           </ExternalLink>
         </div>

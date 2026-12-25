@@ -16,6 +16,7 @@
     --fg: 11 15 12;
     --muted: 70 80 71;
     --line: 176 186 175;
+    --accent: 56 132 0; /* signal is too pale for thin lines on a light page */
 
     color-scheme: light;
   }
@@ -26,6 +27,7 @@
     --fg: 233 239 230;
     --muted: 163 175 163;
     --line: 52 63 54;
+    --accent: var(--signal);
 
     color-scheme: dark;
   }
@@ -33,6 +35,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 5rem;
+    /* Shows when scrolling past the ends of the page: match the header. */
+    @apply bg-ink;
   }
 
   body {
@@ -75,7 +79,8 @@
   }
 
   /* Machined corner. clip-path also clips outlines, so focus rings go inside. */
-  .notch {
+  .notch,
+  .link-invert::before {
     --notch: 14px;
     clip-path: polygon(
       0 0,
@@ -98,13 +103,41 @@
     @apply notch inline-flex min-h-12 items-center gap-2 px-5 pr-7 font-semibold transition-colors;
   }
 
+  /* Panels that stay dark in both themes keep the bright accent. */
+  .on-dark {
+    --accent: var(--signal);
+  }
+
   .text-link {
     @apply inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-2 underline-offset-4;
-    text-decoration-color: rgb(var(--signal));
+    text-decoration-color: rgb(var(--accent));
   }
 
   .text-link:hover {
     text-decoration-color: currentColor;
+  }
+
+  /* Links on a signal-green field: flip to ink on hover. The negative margin
+     cancels the padding, so the text still lines up with its neighbours. */
+  .link-invert {
+    @apply relative isolate -mx-2 px-2 transition-colors;
+    text-decoration-color: currentColor;
+    outline-color: rgb(var(--ink));
+  }
+
+  /* The box is its own layer so the cut corner never clips the focus ring. */
+  .link-invert::before {
+    --notch: 10px;
+    @apply absolute inset-0 -z-10 bg-ink opacity-0 transition-opacity;
+    content: '';
+  }
+
+  .link-invert:hover {
+    @apply text-signal;
+  }
+
+  .link-invert:hover::before {
+    @apply opacity-100;
   }
 
   .prose-post > p {

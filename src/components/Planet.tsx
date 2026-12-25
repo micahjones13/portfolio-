@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { prefersReducedMotion } from '../lib/motion';
+import { locate, placeLabels, PLANET_RADIUS } from '../lib/orbits';
+import type { Point } from '../lib/orbits';
 import { createPlanet } from '../lib/planet';
 import MotionToggle from './MotionToggle';
 
 const CELL = 4; // CSS pixels per dither cell
-const PLANET_FRACTION = 0.74; // planet diameter relative to the stage
 const PLANET_FPS = 24;
 const IDLE_SPIN = 0.09; // radians per second
 
@@ -15,22 +16,38 @@ const SIGNAL: [number, number, number] = [168, 250, 30];
 
 /** Orbits are ellipses in a -50..50 space centred on the planet. */
 const SATELLITES = [
-  { label: 'Astro UXDS', to: '/#astro', rx: 46, ry: 13, tilt: -24, period: 70, phase: 0.6 },
+  { label: 'Astro UXDS', to: '/#astro', rx: 46, ry: 13, tilt: -24, period: 70, phase: 0.1 },
   { label: 'Grafana plugin', to: '/#grafana', rx: 43, ry: 19, tilt: 28, period: 90, phase: 2.5 },
   { label: 'Forge C2', to: '/#forge-c2', rx: 41, ry: 7, tilt: 4, period: 55, phase: 1.2 },
+  { label: 'Seaglass Soul', to: '/#seaglasssoul', rx: 45, ry: 9, tilt: -62, period: 80, phase: 0.5 },
 ];
 
-const orbitPoint = (satellite: (typeof SATELLITES)[number], seconds: number) => {
-  const angle = satellite.phase + (seconds / satellite.period) * Math.PI * 2;
-  const tilt = (satellite.tilt * Math.PI) / 180;
-  const x = Math.cos(angle) * satellite.rx;
-  const y = Math.sin(angle) * satellite.ry;
-  return {
-    x: x * Math.cos(tilt) - y * Math.sin(tilt),
-    y: x * Math.sin(tilt) + y * Math.cos(tilt),
-    inFront: Math.sin(angle) > 0,
-  };
-};
+const LABEL_EASE = 5; // higher catches up faster
+
+const SatelliteIcon = ({ ghost = false }: { ghost?: boolean }) => (
+  <svg width="44" height="24" viewBox="0 0 44 24" aria-hidden="true" className="overflow-visible">
+    {ghost ? (
+      <path d="M-5-2h54v28H-5z" fill="rgb(var(--ink))" />
+    ) : (
+      <path d="M-2 3h48v18H-2z" fill="rgb(var(--signal))" />
+    )}
+    <g
+      fill="rgb(var(--ink))"
+      stroke="rgb(var(--signal))"
+      strokeWidth={ghost ? 1.5 : 0}
+      strokeDasharray={ghost ? '3 2' : undefined}
+    >
+      <path d="M0 5h14v14H0zM30 5h14v14H30zM14 10h16v4H14z" />
+      {ghost && <path d="M16 3h12v18H16z" />}
+    </g>
+    {!ghost && (
+      <>
+        <path d="M16 3h12v18H16z" fill="rgb(var(--bone))" stroke="rgb(var(--ink))" strokeWidth="2" />
+        <path d="M4.5 5v14M9.5 5v14M34.5 5v14M39.5 5v14" stroke="rgb(var(--signal))" />
+      </>
+    )}
+  </svg>
+);
 
 const Orbits = ({ half }: { half: 'back' | 'front' }) => (
   <svg
@@ -67,7 +84,7 @@ const Orbits = ({ half }: { half: 'back' | 'front' }) => (
 const Planet = () => {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const satelliteRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const satellitesRef = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
   // Simulation state lives in a ref: it changes every frame and never needs a render.
   const sim = useRef({ rotation: 2.2, spin: playing ? IDLE_SPIN : 0, seconds: 0, dragX: null as number | null, held: false });
@@ -86,16 +103,54 @@ const Planet = () => {
     let lastPaint = 0;
     let paintedRotation = NaN;
 
-    const placeSatellites = () => {
-      SATELLITES.forEach((satellite, i) => {
-        const element = satelliteRefs.current[i];
-        if (!element) return;
-        const { x, y, inFront } = orbitPoint(satellite, state.seconds);
-        const toPx = stageSize / 100;
-        element.style.transform = `translate(${x * toPx}px, ${y * toPx}px)`;
-        element.style.zIndex = inFront ? '30' : '5';
-        // Labels sit on the planet side of the satellite so they never leave the stage.
-        element.dataset.side = x > 0 ? 'left' : 'right';
+    const elements = [...satellitesRef.current!.children].map((group) => {
+      const find = <T extends Element>(part: string) => group.querySelector<T>(`[data-part=${part}]`)!;
+      return {
+        group: group as HTMLElement,
+        icon: find<HTMLElement>('icon'),
+        ghost: find<HTMLElement>('ghost'),
+        label: find<HTMLElement>('label'),
+        lines: [...group.querySelectorAll('line')],
+      };
+    });
+    let labelSizes: { width: number; height: number }[] = [];
+    // Label positions relative to their satellites: where they're heading, and where they are.
+    let targets: (Point | undefined)[] = [];
+    let offsets: Point[] = [];
+
+    /** `dt` of Infinity puts the labels straight into place. */
+    const placeSatellites = (dt: number) => {
+      const locations = SATELLITES.map((satellite) => locate(satellite, state.seconds, stageSize));
+      // Going behind the globe or coming back out calls for a fresh spot.
+      const previous = targets.map((target, i) =>
+        elements[i].group.dataset.hidden === String(locations[i].isHidden) ? target : undefined,
+      );
+      const next = placeLabels(SATELLITES, locations, labelSizes, stageSize, previous).map((spot, i) => ({
+        x: spot.x - locations[i].x,
+        y: spot.y - locations[i].y,
+      }));
+      targets = next;
+      const ease = 1 - Math.exp(-dt * LABEL_EASE);
+
+      elements.forEach(({ group, icon, ghost, label, lines }, i) => {
+        const { x, y, inFront, isHidden } = locations[i];
+        const from = offsets[i] ?? next[i];
+        const offset = {
+          x: from.x + (next[i].x - from.x) * ease,
+          y: from.y + (next[i].y - from.y) * ease,
+        };
+        offsets[i] = offset;
+
+        group.dataset.hidden = String(isHidden);
+        icon.style.transform = ghost.style.transform = `translate(${x}px, ${y}px)`;
+        icon.style.zIndex = inFront ? '25' : '5';
+        label.style.transform = `translate(-50%, -50%) translate(${x + offset.x}px, ${y + offset.y}px)`;
+        lines.forEach((line) => {
+          line.setAttribute('x1', String(x));
+          line.setAttribute('y1', String(y));
+          line.setAttribute('x2', String(x + offset.x));
+          line.setAttribute('y2', String(y + offset.y));
+        });
       });
     };
 
@@ -112,7 +167,7 @@ const Planet = () => {
       }
       if (playing && !state.held) {
         state.seconds += dt;
-        placeSatellites();
+        placeSatellites(dt);
       }
       if (now - lastPaint > 1000 / PLANET_FPS && state.rotation !== paintedRotation) {
         draw?.(state.rotation);
@@ -124,13 +179,19 @@ const Planet = () => {
 
     const resize = new ResizeObserver(() => {
       stageSize = stage.clientWidth;
-      const size = Math.max(1, Math.round((stageSize * PLANET_FRACTION) / CELL));
+      const size = Math.max(1, Math.round((stageSize * PLANET_RADIUS * 2) / 100 / CELL));
       if (canvas.width !== size || !draw) {
         canvas.width = canvas.height = size;
         draw = createPlanet(ctx, size, INK, SIGNAL);
         draw(state.rotation);
       }
-      placeSatellites();
+      labelSizes = elements.map(({ label }) => ({
+        width: label.offsetWidth,
+        height: label.offsetHeight,
+      }));
+      targets = [];
+      offsets = [];
+      placeSatellites(Infinity);
     });
     resize.observe(stage);
 
@@ -181,7 +242,7 @@ const Planet = () => {
         <canvas
           ref={canvasRef}
           className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-pan-y rounded-full active:cursor-grabbing"
-          style={{ width: `${PLANET_FRACTION * 100}%`, imageRendering: 'pixelated' }}
+          style={{ width: `${PLANET_RADIUS * 2}%`, imageRendering: 'pixelated' }}
           role="img"
           aria-label="A slowly rotating planet drawn in dithered pixels"
           onPointerDown={onPointerDown}
@@ -190,30 +251,44 @@ const Planet = () => {
           onPointerCancel={release}
         />
         <Orbits half="front" />
-        {SATELLITES.map((satellite, i) => (
-          <Link
-            key={satellite.label}
-            ref={(element) => {
-              satelliteRefs.current[i] = element;
-            }}
-            to={satellite.to}
-            onPointerEnter={hold(true)}
-            onPointerLeave={hold(false)}
-            onFocus={hold(true)}
-            onBlur={hold(false)}
-            className="group absolute left-1/2 top-1/2 -ml-[22px] -mt-[22px] flex h-11 items-center focus-visible:!z-40"
-          >
-            <svg width="44" height="24" viewBox="0 0 44 24" aria-hidden="true" className="shrink-0 overflow-visible">
-              <path d="M-2 3h48v18H-2z" fill="rgb(var(--signal))" />
-              <path d="M0 5h14v14H0zM30 5h14v14H30zM14 10h16v4H14z" fill="rgb(var(--ink))" />
-              <path d="M16 3h12v18H16z" fill="rgb(var(--bone))" stroke="rgb(var(--ink))" strokeWidth="2" />
-              <path d="M4.5 5v14M9.5 5v14M34.5 5v14M39.5 5v14" stroke="rgb(var(--signal))" />
-            </svg>
-            <span className="absolute left-full ml-1 whitespace-nowrap border border-signal bg-ink px-2 py-1 text-sm font-semibold text-bone group-hover:text-signal group-data-[side=left]:left-auto group-data-[side=left]:right-full group-data-[side=left]:mr-1">
-              {satellite.label}
-            </span>
-          </Link>
-        ))}
+        {/* `contents` keeps every layer in the stage's stacking order: a satellite passes
+            under the globe while its outline, tracking line and label stay above it. */}
+        <div ref={satellitesRef} className="contents">
+          {SATELLITES.map(({ label, to }) => (
+            <div key={label} className="group/satellite contents">
+              <div
+                data-part="icon"
+                className="pointer-events-none absolute left-1/2 top-1/2 -ml-[22px] -mt-3"
+              >
+                <SatelliteIcon />
+              </div>
+              <svg
+                className="pointer-events-none absolute left-1/2 top-1/2 z-[22] size-px overflow-visible opacity-0 transition-opacity duration-300 group-data-[hidden=true]/satellite:opacity-100"
+                aria-hidden="true"
+              >
+                <line stroke="rgb(var(--ink))" strokeWidth={6} />
+                <line stroke="rgb(var(--signal))" strokeWidth={2} />
+              </svg>
+              <div
+                data-part="ghost"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-[24] -ml-[22px] -mt-3 opacity-0 transition-opacity duration-300 group-data-[hidden=true]/satellite:opacity-100"
+              >
+                <SatelliteIcon ghost />
+              </div>
+              <Link
+                data-part="label"
+                to={to}
+                onPointerEnter={hold(true)}
+                onPointerLeave={hold(false)}
+                onFocus={hold(true)}
+                onBlur={hold(false)}
+                className="absolute left-1/2 top-1/2 z-30 whitespace-nowrap border border-signal bg-ink px-2 py-1 text-sm font-semibold text-bone before:absolute before:-inset-2 before:content-[''] hover:text-signal focus-visible:z-40"
+              >
+                {label}
+              </Link>
+            </div>
+          ))}
+        </div>
       </div>
       <MotionToggle
         playing={playing}

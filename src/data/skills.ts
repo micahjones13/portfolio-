@@ -24,5 +24,5 @@ export const SKILLS: Skill[] = [
   { name: 'Confluence', description: 'Where documentation goes to die.' },
   { name: 'Scrum', description: 'Every project I\'ve been on has used scrum.' },
   { name: 'Agile', description: 'Used in every project I\'ve been on. Sprints, story points, retro\'s, oh my!' },
-  { name: 'AI/LLMs', description: 'Very helpful and a little scary. I\'ve used Cursor and Copilot as IDE helpers.' }
+  { name: 'AI/LLMs', description: 'I work way faster with AI. I\'ve used Cursor, Copilot and Claude.' }
 ];

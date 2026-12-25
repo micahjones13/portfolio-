@@ -18,7 +18,7 @@ const Blog = () => {
     <div className="shell py-14 md:py-20">
       <h1 className="display text-6xl md:text-8xl">Blog</h1>
       <p className="mt-5 text-lg text-muted">A place to share my thoughts and ideas.</p>
-      <div className="mt-12 border-t-4 border-fg">
+      <div className="mt-12 border-t-4 border-accent">
         {BLOG_POSTS.map((post) => (
           <article
             key={post.id}

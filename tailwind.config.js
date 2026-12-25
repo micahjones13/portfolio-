@@ -18,6 +18,7 @@ export default {
         fg: token("fg"),
         muted: token("muted"),
         line: token("line"),
+        accent: token("accent"),
       },
       fontFamily: {
         sans: ['"Archivo Variable"', "Archivo", "system-ui", "sans-serif"],

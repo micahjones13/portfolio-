@@ -24,7 +24,7 @@ const Hero = () => (
               <DownloadIcon />
               View resume
             </ExternalLink>
-            <Link to="/#work" className="text-link !decoration-ink">
+            <Link to="/#work" className="text-link link-invert">
               See my work
             </Link>
           </div>

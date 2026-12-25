@@ -17,7 +17,7 @@ const About = () => (
           and have recently gotten into gardening, but still can't get a bell pepper to grow. I hate sprinklers. I currently live in American Fork, Utah.
         </p>
         <p className="notch bg-signal px-5 py-4 text-ink">
-          <b>Current Status:</b> Battlefield 6 & The Realm of the Elderlings Series
+          <b>Current Status:</b> NFL, PoE 2, Hot Mulligan
         </p>
       </div>
     </div>

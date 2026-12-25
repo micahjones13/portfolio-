@@ -11,7 +11,7 @@ const Experience = () => (
     {EXPERIENCE.map((position) => (
       <div
         key={position.title}
-        className="mt-10 grid gap-x-16 border-t-4 border-fg pt-5 md:mt-14 md:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]"
+        className="mt-10 grid gap-x-16 border-t-4 border-accent pt-5 md:mt-14 md:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]"
       >
         <div className="mb-6 self-start md:sticky md:top-24">
           <h3 className="text-xl font-bold">{position.title}</h3>
