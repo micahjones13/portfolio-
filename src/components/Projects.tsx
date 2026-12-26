@@ -67,7 +67,7 @@ const Projects = () => {
           <div className="max-w-2xl">
             <h3 className="display text-4xl md:text-6xl">{ASTRO.title}</h3>
             <p className="mt-5 text-lg leading-relaxed">
-              {ASTRO.description} I'm its lead maintainer, and I created the React and Angular wrappers.
+              {ASTRO.description} I was its lead maintainer for years, and I created the React and Angular wrappers.
             </p>
             <p className="mt-3 text-sm opacity-75">{ASTRO.technologies.join(', ')}</p>
             <div className="mt-4">
